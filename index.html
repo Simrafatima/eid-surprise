@@ -1,0 +1,498 @@
+<!doctype html>
+
+<html>
+  <head>
+    <title>Eid Celebration Terminal</title>
+
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        background: #020018;
+        font-family: monospace;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #00ff9c;
+      }
+
+      /* CYBER RAIN */
+
+      #matrix {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+      }
+
+      /* TWINKLING STARS */
+
+      .star {
+        position: fixed;
+        color: white;
+        font-size: 12px;
+        animation: twinkle 2.5s infinite;
+        z-index: 0;
+      }
+
+      @keyframes twinkle {
+        0% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.2;
+        }
+      }
+
+      /* FLOATING LANTERNS */
+
+      .lantern {
+        position: fixed;
+        font-size: 24px;
+        animation: floatLantern 12s linear infinite;
+        z-index: 1;
+      }
+
+      @keyframes floatLantern {
+        0% {
+          transform: translateY(110vh);
+          opacity: 0;
+        }
+        20% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-120px);
+          opacity: 0;
+        }
+      }
+
+      /* MAIN BOX */
+
+      #terminalBox {
+        width: 360px;
+        padding: 16px;
+        border: 2px solid #ffd700;
+        border-radius: 14px;
+        background: #000000e8;
+        box-shadow: 0 0 25px #ffd700;
+        text-align: center;
+        z-index: 2;
+      }
+
+      /* TITLE */
+
+      #title {
+        color: #ffd700;
+        font-size: 17px;
+        margin-bottom: 8px;
+      }
+
+      /* MOON */
+
+      .moon {
+        font-size: 60px;
+        margin-bottom: 10px;
+        text-shadow:
+          0 0 20px #ffd700,
+          0 0 40px #ffd700;
+        animation: moonFloat 4s ease-in-out infinite;
+      }
+
+      @keyframes moonFloat {
+        0% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-10px);
+        }
+        100% {
+          transform: translateY(0);
+        }
+      }
+
+      /* TERMINAL TEXT */
+
+      #terminal {
+        text-align: left;
+        font-size: 12px;
+        line-height: 1.4;
+        min-height: 90px;
+      }
+
+      /* NAME INPUT */
+
+      #nameInput {
+        display: none;
+        margin: 12px auto;
+        padding: 8px;
+        width: 70%;
+        border-radius: 6px;
+        border: none;
+        text-align: center;
+      }
+
+      /* BUTTONS */
+
+      button {
+        margin-top: 8px;
+        padding: 7px 12px;
+        font-size: 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        background: #ffd700;
+      }
+
+      button:hover {
+        background: #ffe066;
+      }
+
+      /* SECOND MESSAGE BOX (SHORTER) */
+
+      #eidMessage {
+        display: none;
+        font-size: 11px;
+        color: #ffd700;
+        margin-top: 10px;
+        line-height: 1.4;
+      }
+
+      /* QR */
+
+      #qrPopup {
+        display: none;
+        margin-top: 10px;
+      }
+
+      #qrPopup img {
+        width: 180px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px gold;
+      }
+
+      /* CURSOR */
+
+      .cursor {
+        display: inline-block;
+        width: 6px;
+        background: #00ff9c;
+        margin-left: 4px;
+        animation: blink 1s infinite;
+      }
+
+      @keyframes blink {
+        0% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      /* CANVAS */
+
+      canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <audio id="bgMusic" loop>
+      <source
+        src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_2a2cbeed1a.mp3"
+      />
+    </audio>
+
+    <canvas id="matrix"></canvas> <canvas id="fireworks"></canvas>
+    <canvas id="confetti"></canvas>
+
+    <!-- FLOATING LANTERNS -->
+
+    <div class="lantern" style="left: 10%">🏮</div>
+    <div class="lantern" style="left: 45%; animation-delay: 3s">🏮</div>
+    <div class="lantern" style="left: 80%; animation-delay: 6s">🏮</div>
+
+    <div id="terminalBox">
+      <div id="title">🌙 Secure Eid Celebration Terminal</div>
+
+      <div class="moon">🌙</div>
+
+      <div id="terminal"></div>
+
+      <button id="unlockBtn" onclick="askName()" style="display: none">
+        🔓 Unlock Eid Surprise
+      </button>
+
+      <input id="nameInput" placeholder="Enter your name" />
+
+      <button id="startBtn" onclick="showEid()" style="display: none">
+        Start Celebration
+      </button>
+
+      <div id="eidMessage">
+        <h3 id="greeting"></h3>
+
+        Eid blessings successfully delivered 🌙<br />
+        Happiness server activated ✨<br />
+        Complete your celebration quiz by giving Eidi to Simra 🎉<br /><br />
+
+        <button onclick="showQR()">💰 Send Eidi to Simra</button>
+
+        <br /><br />
+
+        <button onclick="shareWhatsApp()">📱 Share Wishes</button>
+
+        <div id="qrPopup">
+          <h3 style="color: #ffd700">Scan to Send Eidi 💰</h3>
+
+          <img src="phonepe.jpg" />
+
+          <p style="color: #00ff9c">Send your Eidi using PhonePe ✨</p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* CYBER RAIN (MOONS + STARS) */
+
+      const canvas = document.getElementById("matrix");
+      const ctx = canvas.getContext("2d");
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const symbols = "🌙✦✧★";
+      const fontSize = 18;
+      const columns = canvas.width / fontSize;
+      const drops = [];
+
+      for (let i = 0; i < columns; i++) {
+        drops[i] = 1;
+      }
+
+      function drawRain() {
+        ctx.fillStyle = "rgba(0,0,0,0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#00ff9c";
+        ctx.font = fontSize + "px monospace";
+
+        for (let i = 0; i < drops.length; i++) {
+          const text = symbols[Math.floor(Math.random() * symbols.length)];
+
+          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+          }
+
+          drops[i]++;
+        }
+      }
+
+      setInterval(drawRain, 35);
+
+      /* STATIC STARS */
+
+      for (let i = 0; i < 80; i++) {
+        let star = document.createElement("div");
+        star.className = "star";
+        star.innerHTML = "✦";
+        star.style.left = Math.random() * 100 + "vw";
+        star.style.top = Math.random() * 100 + "vh";
+        document.body.appendChild(star);
+      }
+
+      /* TERMINAL TYPING */
+
+      const lines = [
+        "Initializing Eid Protocol...",
+        "Connecting to Celebration Server...",
+        "Verifying Eid Guest Access...",
+        "Eid blessings successfully delivered 🌙",
+        "Happiness server activated ✨",
+      ];
+
+      let lineIndex = 0;
+      let charIndex = 0;
+
+      function typeLine() {
+        if (lineIndex < lines.length) {
+          let terminal = document.getElementById("terminal");
+
+          if (charIndex === 0) {
+            let div = document.createElement("div");
+            div.id = "line" + lineIndex;
+            terminal.appendChild(div);
+          }
+
+          let current = document.getElementById("line" + lineIndex);
+
+          current.textContent += lines[lineIndex].charAt(charIndex);
+
+          charIndex++;
+
+          if (charIndex < lines[lineIndex].length) {
+            setTimeout(typeLine, 35);
+          } else {
+            lineIndex++;
+            charIndex = 0;
+            setTimeout(typeLine, 400);
+          }
+        } else {
+          let cursor = document.createElement("span");
+          cursor.className = "cursor";
+          document.getElementById("terminal").appendChild(cursor);
+
+          document.getElementById("unlockBtn").style.display = "inline-block";
+        }
+      }
+
+      typeLine();
+
+      /* NAME INPUT AFTER UNLOCK */
+
+      function askName() {
+        document.getElementById("nameInput").style.display = "block";
+        document.getElementById("startBtn").style.display = "inline-block";
+      }
+
+      /* SHOW EID MESSAGE */
+
+      function showEid() {
+        let name = document.getElementById("nameInput").value;
+
+        if (name === "") {
+          name = "Friend";
+        }
+
+        document.getElementById("terminal").style.display = "none";
+        document.getElementById("unlockBtn").style.display = "none";
+        document.getElementById("nameInput").style.display = "none";
+        document.getElementById("startBtn").style.display = "none";
+
+        document.getElementById("eidMessage").style.display = "block";
+
+        document.getElementById("greeting").innerHTML =
+          "✨ Eid Mubarak " + name + "! ✨";
+
+        document.getElementById("bgMusic").play();
+
+        startFireworks();
+        startConfetti();
+      }
+
+      /* QR */
+
+      function showQR() {
+        document.getElementById("qrPopup").style.display = "block";
+      }
+
+      /* WHATSAPP SHARE */
+
+      function shareWhatsApp() {
+        let text =
+          "🌙 Eid Mubarak! Check this Eid surprise: " + window.location.href;
+
+        window.open("https://wa.me/?text=" + encodeURIComponent(text));
+      }
+
+      /* FIREWORKS */
+
+      const fw = document.getElementById("fireworks");
+      const fctx = fw.getContext("2d");
+      fw.width = window.innerWidth;
+      fw.height = window.innerHeight;
+
+      let particles = [];
+
+      function createFirework() {
+        let x = Math.random() * fw.width;
+        let y = (Math.random() * fw.height) / 2;
+
+        for (let i = 0; i < 40; i++) {
+          particles.push({
+            x: x,
+            y: y,
+            dx: (Math.random() - 0.5) * 6,
+            dy: (Math.random() - 0.5) * 6,
+            life: 80,
+          });
+        }
+      }
+
+      function startFireworks() {
+        setInterval(createFirework, 700);
+        animate();
+      }
+
+      function animate() {
+        fctx.clearRect(0, 0, fw.width, fw.height);
+
+        particles.forEach((p, i) => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.life--;
+
+          fctx.beginPath();
+          fctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+          fctx.fillStyle = "gold";
+          fctx.fill();
+
+          if (p.life <= 0) particles.splice(i, 1);
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      /* CONFETTI */
+
+      const confettiCanvas = document.getElementById("confetti");
+      const cctx = confettiCanvas.getContext("2d");
+
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+
+      let confetti = [];
+
+      for (let i = 0; i < 100; i++) {
+        confetti.push({
+          x: Math.random() * confettiCanvas.width,
+          y: Math.random() * confettiCanvas.height,
+          dy: Math.random() * 3 + 1,
+        });
+      }
+
+      function startConfetti() {
+        function draw() {
+          cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+          confetti.forEach((c) => {
+            c.y += c.dy;
+            if (c.y > confettiCanvas.height) c.y = 0;
+            cctx.fillRect(c.x, c.y, 3, 6);
+          });
+
+          requestAnimationFrame(draw);
+        }
+
+        draw();
+      }
+    </script>
+  </body>
+</html>
